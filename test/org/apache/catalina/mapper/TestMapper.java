@@ -307,6 +307,46 @@ public class TestMapper extends LoggingBaseTest {
     }
 
     @Test
+    public void testMapHostWithTrailingPeriod() throws Exception {
+        MappingData mappingData = new MappingData();
+        MessageBytes host = MessageBytes.newInstance();
+        // An absolute (fully qualified) host name maps to the same host
+        host.setString("iowejoiejfoiew.");
+        MessageBytes uri = MessageBytes.newInstance();
+        uri.setString("/foo/bar/blah/bobou/foo");
+        uri.toChars();
+        uri.getCharChunk().setLimit(-1);
+
+        mapper.map(host, uri, null, mappingData);
+        Assert.assertEquals("blah7", mappingData.host.getName());
+        Assert.assertEquals("context2", mappingData.context.getName());
+        // The host name provided by the caller is not modified
+        Assert.assertEquals("iowejoiejfoiew.", host.toString());
+
+        // Wildcard hosts too
+        mappingData.recycle();
+        host.recycle();
+        host.setString("foo.net.");
+        mapper.map(host, uri, null, mappingData);
+        Assert.assertEquals("blah16", mappingData.host.getName());
+        Assert.assertEquals("foo.net.", host.toString());
+
+        // A single period must not break the mapping
+        mappingData.recycle();
+        host.recycle();
+        host.setString(".");
+        mapper.map(host, uri, null, mappingData);
+        Assert.assertEquals("blah3", mappingData.host.getName());
+
+        // Nor must an empty host name
+        mappingData.recycle();
+        host.recycle();
+        host.setString("");
+        mapper.map(host, uri, null, mappingData);
+        Assert.assertEquals("blah3", mappingData.host.getName());
+    }
+
+    @Test
     public void testAddRemoveContextVersion() throws Exception {
         final String hostName = "iowejoiejfoiew";
         final int iowPos = 4;
